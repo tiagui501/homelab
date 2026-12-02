@@ -97,7 +97,7 @@ homelab/
 
 ## Roadmap
 
-- [ ] Telegram alerts (high temperature, internet down, undervoltage)
+- [x] Telegram alerts (high temperature, internet down, undervoltage)
 - [ ] Data analysis notebook (internet speed by hour, IPMA forecast accuracy)
 - [ ] Automated backups of the database
 - [ ] Self-hosted services (Vaultwarden, Uptime Kuma)
