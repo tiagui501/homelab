@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Mede a velocidade da internet e guarda numa base de dados SQLite."""
 
 import json
@@ -7,17 +8,27 @@ from datetime import datetime
 
 DB_PATH = "/mnt/dados/homelab/homelab.db"
 
+# Servidor fixo para os resultados serem comparáveis ao longo do tempo.
+# 14449 = Vodafone ES (Castelldefels). None = escolha automática.
+SERVER_ID = 14449
 
-def medir():
-    resultado = subprocess.run(
-        ["speedtest-cli", "--json", "--secure"],
-        capture_output=True,
-        text=True,
-        timeout=120,
-    )
+
+def correr_speedtest(server_id=None):
+    cmd = ["speedtest-cli", "--json", "--secure"]
+    if server_id is not None:
+        cmd += ["--server", str(server_id)]
+    resultado = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
     if resultado.returncode != 0:
         raise RuntimeError(resultado.stderr.strip() or "speedtest falhou")
-    dados = json.loads(resultado.stdout)
+    return json.loads(resultado.stdout)
+
+
+def medir():
+    try:
+        dados = correr_speedtest(SERVER_ID)
+    except Exception:
+        # Se o servidor fixo falhar, tenta com escolha automática
+        dados = correr_speedtest(None)
     return {
         "download_mbps": round(dados["download"] / 1_000_000, 2),
         "upload_mbps": round(dados["upload"] / 1_000_000, 2),
